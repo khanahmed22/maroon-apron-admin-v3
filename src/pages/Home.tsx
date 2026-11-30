@@ -176,37 +176,37 @@ const FEATURES: Feature[] = [
     icon: LayoutDashboard,
     title: "Order management",
     body: "Orders come in as they're placed. Move each one from received to preparing to dispatched.",
-    imageId: "Orders_od5unj",
+    imageId: "Orders_psdlde",
   },
   {
     icon: Boxes,
     title: "Inventory tracking",
     body: "Stock levels update as orders come in, so you know what's running low.",
-    imageId: "Inventory_o0yda9",
+    imageId: "Inventory_hfxzzl",
   },
   {
     icon: ShoppingBag,
     title: "Place an order",
     body: "Add an order yourself from the dashboard when a customer orders by phone.",
-    imageId: "PlaceOrder_zm6b17",
+    imageId: "PlaceOrder_earql6",
   },
   {
     icon: MapPin,
     title: "Delivery zones",
     body: "Set the areas you deliver to and the charge for each one.",
-    imageId: "DeliveryZones_qxutne",
+    imageId: "DeliveryZones_kzfiz7",
   },
   {
     icon: Ticket,
     title: "Coupons",
     body: "Create discount codes for promotions without doing the math by hand.",
-    imageId: "Coupon_llt3ya",
+    imageId: "Coupon_i7awjz",
   },
   {
     icon: Palette,
     title: "Store styling",
     body: "Set your store's colors and logo so it looks like your business, not a template.",
-    imageId: "Settings_i6fe8e",
+    imageId: "Settings_jmzqlz",
   },
 ];
 
@@ -911,12 +911,12 @@ export default function Home() {
                   place orders directly, without going through a chat.
                 </p>
                 <img
-                  src={cldImage("Storefront_kwawka", 800)}
+                  src={cldImage("Storefront_q6codo", 800)}
                   srcSet={`
-    ${cldImage("Storefront_kwawka", 400)} 400w,
-    ${cldImage("Storefront_kwawka", 600)} 600w,
-    ${cldImage("Storefront_kwawka", 800)} 800w,
-    ${cldImage("Storefront_kwawka", 1200)} 1200w
+    ${cldImage("Storefront_q6codo", 400)} 400w,
+    ${cldImage("Storefront_q6codo", 600)} 600w,
+    ${cldImage("Storefront_q6codo", 800)} 800w,
+    ${cldImage("Storefront_q6codo", 1200)} 1200w
   `}
                   sizes="(max-width: 640px) 100vw, 50vw"
                   alt="Maroon Apron demo storefront"
@@ -947,12 +947,12 @@ export default function Home() {
                   the day-to-day operations of the business, in one screen.
                 </p>
                 <img
-                  src={cldImage("dashboard_nsmx8x", 800)}
+                  src={cldImage("dashboard_ymikt5", 800)}
                   srcSet={[
-                    `${cldImage("dashboard_nsmx8x", 400)} 400w`,
-                    `${cldImage("dashboard_nsmx8x", 600)} 600w`,
-                    `${cldImage("dashboard_nsmx8x", 800)} 800w`,
-                    `${cldImage("dashboard_nsmx8x", 1200)} 1200w`,
+                    `${cldImage("dashboard_ymikt5", 400)} 400w`,
+                    `${cldImage("dashboard_ymikt5", 600)} 600w`,
+                    `${cldImage("dashboard_ymikt5", 800)} 800w`,
+                    `${cldImage("dashboard_ymikt5", 1200)} 1200w`,
                   ].join(", ")}
                   sizes="(max-width: 640px) 100vw, 50vw"
                   alt="Maroon Apron admin dashboard"
@@ -1102,12 +1102,12 @@ export default function Home() {
                 </div>
                 {/* Swap this for a real storefront screenshot once you have one */}
                 <img
-                  src={cldImage("Storefront_kwawka", 1200)}
+                  src={cldImage("Storefront_q6codo", 1200)}
                   srcSet={`
-    ${cldImage("Storefront_kwawka", 600)} 600w,
-    ${cldImage("Storefront_kwawka", 900)} 900w,
-    ${cldImage("Storefront_kwawka", 1200)} 1200w,
-    ${cldImage("Storefront_kwawka", 1600)} 1600w
+    ${cldImage("Storefront_q6codo", 600)} 600w,
+    ${cldImage("Storefront_q6codo", 900)} 900w,
+    ${cldImage("Storefront_q6codo", 1200)} 1200w,
+    ${cldImage("Storefront_q6codo", 1600)} 1600w
   `}
                   sizes="(max-width: 768px) 100vw, 1152px"
                   alt="Maroon Apron demo storefront"

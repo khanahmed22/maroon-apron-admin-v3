@@ -17,14 +17,15 @@ const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 const LAST_FCM_TOKEN_KEY = "maroonapron_fcm_token";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDYC4eTX1p8Lk-dvR61tnWZk0aYyI6hgv8",
-  authDomain: "crimson-castle.firebaseapp.com",
-  projectId: "crimson-castle",
-  storageBucket: "crimson-castle.firebasestorage.app",
-  messagingSenderId: "558981554645",
-  appId: "1:558981554645:web:fe9d36bb829c21a9795d5c",
-  measurementId: "G-J6KPP4TT43",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
+
 
 // 🔹 Init Firebase ONCE
 const app: FirebaseApp = initializeApp(firebaseConfig);

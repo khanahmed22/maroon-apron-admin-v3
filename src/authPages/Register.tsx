@@ -199,7 +199,7 @@ export default function RegisterMerchant(){
   }
   return(
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-4"
+      className="min-h-screen flex flex-col items-center justify-center px-4 clay-home"
       style={{ backgroundColor: SOFT }}
     >
       <form

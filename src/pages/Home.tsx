@@ -23,6 +23,7 @@ import {
   StickyNote,
   Package,
   Wallet,
+  ClipboardPen,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -79,6 +80,7 @@ interface RevealProps {
 
 interface EyebrowProps {
   children: ReactNode;
+  tone?: "light" | "dark";
 }
 
 interface SectionHeadingProps {
@@ -86,6 +88,7 @@ interface SectionHeadingProps {
   title: string;
   subtitle?: string;
   center?: boolean;
+  tone?: "light" | "dark";
 }
 
 interface ButtonProps extends HTMLMotionProps<"button"> {
@@ -142,7 +145,7 @@ const PROBLEMS: Problem[] = [
     body: "Running a food business from a personal social media account doesn't look like a real business.",
   },
   {
-    icon: Boxes,
+    icon: ClipboardPen,
     title: "Everything tracked by hand",
     body: "Notebooks and spreadsheets. No stock tracking, no record of what sold or what didn't.",
   },
@@ -302,31 +305,44 @@ function Reveal({ children, className = "", delay = 0 }: RevealProps) {
   );
 }
 
-function Eyebrow({ children }: EyebrowProps) {
+function Eyebrow({ children, tone = "light" }: EyebrowProps) {
   return (
     <p
       className="text-xs font-semibold tracking-wide uppercase mb-3"
-      style={{ color: ACCENT }}
+      style={{
+        color:
+          tone === "dark"
+            ? `color-mix(in oklab, ${ACCENT} 65%, white)`
+            : ACCENT,
+      }}
     >
       {children}
     </p>
   );
 }
 
-function SectionHeading({ eyebrow, title, subtitle }: SectionHeadingProps) {
+function SectionHeading({
+  eyebrow,
+  title,
+  subtitle,
+  tone = "light",
+}: SectionHeadingProps) {
   return (
     <div className="max-w-xl mx-auto mb-12 text-center">
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
 
       <h2
         className="text-3xl max-md:text-xl font-bold leading-[1.2]"
-        style={{ color: INK }}
+        style={{ color: tone === "dark" ? "#FFFFFF" : INK }}
       >
         {title}
       </h2>
 
       {subtitle && (
-        <p className="mt-4 text-[15px] leading-[1.7]" style={{ color: MUTE }}>
+        <p
+          className="mt-4 text-[15px] leading-[1.7]"
+          style={{ color: tone === "dark" ? "#D4D4D4" : MUTE }}
+        >
           {subtitle}
         </p>
       )}
@@ -339,7 +355,7 @@ function PrimaryButton({ children, className = "", ...props }: ButtonProps) {
     <motion.button
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
-      className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white ${className}`}
+className={`clay-btn clay-btn--primary inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white ${className}`}
       style={{ backgroundColor: ACCENT }}
       {...props}
     >
@@ -353,8 +369,8 @@ function SecondaryButton({ children, className = "", ...props }: ButtonProps) {
     <motion.button
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
-      className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm ${className}`}
-      style={{ color: INK, border: `1px solid ${BORDER}` }}
+      className={`clay-btn clay-btn--secondary inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm ${className}`}
+     style={{ color: INK }}
       {...props}
     >
       {children}
@@ -392,7 +408,7 @@ function PlayStoreButton() {
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       aria-label="Get Maroon Apron on Google Play"
-      className="inline-flex items-center gap-3 rounded-xl px-5 py-2.5 text-white"
+      className="clay-badge inline-flex items-center gap-3 rounded-xl px-5 py-2.5 text-white"
       style={{ backgroundColor: "#000", border: "1px solid #3A3A3A" }}
     >
       <svg viewBox="0 0 28.99 31.99" className="h-7 w-7" aria-hidden="true">
@@ -423,6 +439,92 @@ function PlayStoreButton() {
   );
 }
 
+/* ---------- Glass crack (decorative overlay) ---------- */
+const CRACK_ORIGIN = { x: 262, y: 16 };
+const CRACK_RAYS: [number, number][] = [
+  [28, 46],
+  [68, 38],
+  [104, 64],
+  [138, 92],
+  [168, 120],
+  [198, 76],
+  [236, 50],
+];
+const CRACK_RINGS = [16, 32, 52];
+const CRACK_MASK =
+  "radial-gradient(ellipse 70% 120% at 86% 18%, #000 30%, transparent 100%)";
+
+const crackPt = (angle: number, r: number, jitter = 0): string => {
+  const a = ((angle + jitter) * Math.PI) / 180;
+  const x = CRACK_ORIGIN.x + r * Math.cos(a);
+  const y = CRACK_ORIGIN.y + r * Math.sin(a);
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+};
+
+const CRACK_RAY_PATH = CRACK_RAYS.map(
+  ([a, len]) =>
+    `M ${CRACK_ORIGIN.x} ${CRACK_ORIGIN.y} L ${crackPt(a, len * 0.45, 5)} L ${crackPt(a, len, -4)}`,
+).join(" ");
+
+const CRACK_RING_PATH = CRACK_RINGS.flatMap((r, k) =>
+  CRACK_RAYS.slice(0, -1).flatMap(([a, len], i) => {
+    const [na, nlen] = CRACK_RAYS[i + 1];
+    if ((i + k) % 2 !== 0 || len < r || nlen < r) return [];
+    return [
+      `M ${crackPt(a, r, (i % 3) - 1)} L ${crackPt(na, r * 1.06, ((i + k) % 3) - 1)}`,
+    ];
+  }),
+).join(" ");
+
+const CRACK_SHARD = `${CRACK_ORIGIN.x} ${CRACK_ORIGIN.y} ${crackPt(104, 45)} ${crackPt(138, 45)}`;
+
+function GlassCrack({
+  side,
+  flip = false,
+}: {
+  side: "left" | "right";
+  flip?: boolean;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 300 100"
+      preserveAspectRatio="xMaxYMin slice"
+      className="absolute inset-0 h-full w-full pointer-events-none"
+      style={{
+        transform: `scale(${side === "left" ? -1 : 1}, ${flip ? -1 : 1})`,
+        WebkitMaskImage: CRACK_MASK,
+        maskImage: CRACK_MASK,
+      }}
+    >
+      <polygon points={CRACK_SHARD} fill="#fff" fillOpacity="0.35" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {/* light edge, offset by a hair */}
+        <g transform="translate(1 1)" stroke="#fff" strokeOpacity="0.9">
+          <path d={CRACK_RAY_PATH} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <path d={CRACK_RING_PATH} strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+        </g>
+        {/* dark fracture line */}
+        <g stroke={INK} strokeOpacity="0.22">
+          <path d={CRACK_RAY_PATH} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <path d={CRACK_RING_PATH} strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+        </g>
+        {/* impact point */}
+        <circle
+          cx={CRACK_ORIGIN.x}
+          cy={CRACK_ORIGIN.y}
+          r="2.2"
+          fill="#fff"
+          fillOpacity="0.6"
+          stroke={INK}
+          strokeOpacity="0.3"
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+    </svg>
+  );
+}
+
 export default function Home() {
   const [openFaq, setOpenFaq] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -440,12 +542,19 @@ export default function Home() {
       }
     };
 
+    const BUBBLE_POSE = [
+  { tilt: "-3deg", tiltM: "-1.2deg", shift: "0rem" },
+  { tilt: "3deg", tiltM: "1.2deg", shift: "-2rem" },
+  { tilt: "-2deg", tiltM: "-0.8deg", shift: "1.5rem" },
+  { tilt: "2deg", tiltM: "0.8deg", shift: "-0.75rem" },
+];
+
   return (
     <div
-      className="w-full min-h-screen antialiased"
+       className="clay-home w-full min-h-screen antialiased"
       style={{
         color: INK,
-        backgroundColor: "#FFFFFF",
+        
       }}
     >
       <div className="w-full bg-red-700 px-4 py-2.5 text-white">
@@ -463,10 +572,7 @@ export default function Home() {
       </div>
 
       {/* ================= NAVBAR ================= */}
-      <header
-        className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b"
-        style={{ borderColor: BORDER }}
-      >
+     <header className="sticky top-0 z-50 clay-nav">
         <div className="max-w-6xl mx-auto px-6 h-18 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div
@@ -483,13 +589,13 @@ export default function Home() {
             <span className="font-bold text-[15px]">Maroon Apron</span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8">
+           <nav className="hidden md:flex items-center gap-0.5 lg:gap-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={handleNavClick(link.href)}
-                className="text-sm font-medium hover:opacity-70 transition-opacity"
+                className="clay-navlink text-sm font-medium"
                 style={{ color: MUTE }}
               >
                 {link.label}
@@ -591,49 +697,107 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ================= PROBLEM ================= */}
+                                {/* ================= PROBLEM ================= */}
         <section
           className="max-w-6xl mx-auto px-6 py-24 border-t"
           style={{ borderColor: BORDER }}
         >
+          {/* Dark kitchen backdrop (full-bleed, behind content) */}
+          <div
+            aria-hidden
+            className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 -z-10 overflow-hidden pointer-events-none"
+          >
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: "url(/kitchenbackground.svg)",
+                filter: "brightness(0.6) saturate(0.85)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(to bottom, rgba(23,23,23,0.78), rgba(23,23,23,0.5) 50%, rgba(23,23,23,0.8))",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                boxShadow:
+                  "inset 0 16px 20px -16px rgba(0,0,0,0.55), inset 0 -16px 20px -16px rgba(0,0,0,0.55)",
+              }}
+            />
+          </div>
+
           <Reveal>
             <SectionHeading
               eyebrow="The problem"
               title="What running a home kitchen on chat apps looks like"
               center={false}
+              tone="dark"
             />
           </Reveal>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="max-w-3xl mx-auto flex flex-col gap-6 sm:gap-8">
             {PROBLEMS.map((p, i) => {
               const tint = TINTS[i % TINTS.length];
+              const right = i % 2 === 1;
+              const pose = BUBBLE_POSE[i % BUBBLE_POSE.length];
               return (
-                <Reveal key={p.title} delay={i * 0.05}>
+                <Reveal
+                  key={p.title}
+                  delay={i * 0.05}
+                  className={right ? "sm:ml-auto sm:w-[82%]" : "sm:w-[82%]"}
+                >
                   <div
-                    className="p-6 rounded-2xl border h-full"
-                    style={{ borderColor: BORDER }}
+                    className={`flex items-end gap-3 sm:gap-4 [rotate:var(--tilt-m)] sm:[rotate:var(--tilt)] sm:[translate:var(--shift)] ${
+                      right ? "flex-row-reverse" : ""
+                    }`}
+                    style={
+                      {
+                        "--tilt": pose.tilt,
+                        "--tilt-m": pose.tiltM,
+                        "--shift": pose.shift,
+                      } as React.CSSProperties
+                    }
                   >
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
+                      className="shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center"
                       style={{ backgroundColor: tint.bg }}
                     >
                       <p.icon size={22} style={{ color: tint.fg }} />
                     </div>
-                    <h3 className="font-semibold text-[15px] mb-2 leading-snug">
-                      {p.title}
-                    </h3>
-                    <p
-                      className="text-sm leading-[1.7]"
-                      style={{ color: MUTE }}
+                    <div
+                      className="relative overflow-hidden flex-1 border rounded-2xl px-5 py-4 sm:px-7 sm:py-5"
+                      style={{
+                        borderColor: BORDER,
+                        ...(right
+                          ? { borderBottomRightRadius: "0.4rem" }
+                          : { borderBottomLeftRadius: "0.4rem" }),
+                      }}
                     >
-                      {p.body}
-                    </p>
+                      <GlassCrack
+                        side={right ? "left" : "right"}
+                        flip={i >= 2}
+                      />
+                      <div className="relative">
+                        <h3 className="font-semibold text-[15px] sm:text-base mb-1.5 leading-snug">
+                          {p.title}
+                        </h3>
+                        <p
+                          className="text-sm leading-[1.7]"
+                          style={{ color: MUTE }}
+                        >
+                          {p.body}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </Reveal>
               );
             })}
           </div>
         </section>
-
         {/* ================= WHATSAPP VS Maroon Apron ================= */}
 <section
   className="max-w-6xl mx-auto px-6 py-24 border-t"
@@ -650,8 +814,7 @@ export default function Home() {
   <div className="mt-16 grid grid-cols-2 max-md:grid-cols-1 gap-3 sm:gap-10 items-stretch">
     {/* LEFT */}
     <div
-      className="rounded-3xl border p-3 sm:p-8 relative overflow-hidden h-full flex flex-col"
-      style={{ borderColor: BORDER }}
+ className="clay-flat rounded-3xl border p-3 sm:p-8 relative overflow-hidden h-full flex flex-col"      style={{ borderColor: BORDER }}
     >
       
 
@@ -776,7 +939,7 @@ export default function Home() {
 
     {/* RIGHT */}
     <div
-      className="rounded-3xl border p-3 sm:p-8 relative overflow-hidden h-full flex flex-col"
+      className="clay-accent rounded-3xl border p-3 sm:p-8 relative overflow-hidden h-full flex flex-col"
       style={{ borderColor: ACCENT, backgroundColor: SOFT }}
     >
       <div
@@ -966,7 +1129,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ================= 3 STEPS ================= */}
+                {/* ================= 3 STEPS ================= */}
         <section
           id="why"
           className="max-w-6xl mx-auto px-6 py-24 border-t"
@@ -979,25 +1142,61 @@ export default function Home() {
               subtitle="From signup to your first order, usually within a day."
             />
           </Reveal>
-          <div className="grid sm:grid-cols-3 gap-8">
-            {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.05}>
-                <div>
-                  <span
-                    className="w-9 h-9 inline-flex items-center justify-center rounded-full text-sm font-bold mb-3"
-                    style={{ backgroundColor: SOFT, color: ACCENT }}
-                  >
-                    {s.n}
-                  </span>
-                  <h3 className="font-semibold text-base mt-2 mb-2">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm leading-[1.7]" style={{ color: MUTE }}>
-                    {s.body}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+          <div className="grid sm:grid-cols-3 sm:gap-8">
+            {STEPS.map((s, i) => {
+              const last = i === STEPS.length - 1;
+              return (
+                <Reveal key={s.title} delay={i * 0.05}>
+                  <div className="flex sm:flex-col gap-4 sm:gap-6 h-full">
+                    {/* Track: badge + dashed connector */}
+                    <div className="flex flex-col sm:flex-row items-center shrink-0">
+                      <div
+                        className="clay-btn clay-btn--primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                        style={{ backgroundColor: ACCENT }}
+                      >
+                        {s.n}
+                      </div>
+                      {!last && (
+                        <span
+                          aria-hidden
+                          className="flex-1 min-h-6 mt-2 mb-2 sm:my-0 sm:min-h-0 sm:h-0 sm:ml-3 sm:-mr-5 border-l-2 sm:border-l-0 sm:border-t-2 border-dashed"
+                          style={{
+                            borderColor: `color-mix(in oklab, ${ACCENT} 35%, transparent)`,
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Card */}
+                    <div
+                      className={`relative overflow-hidden flex-1 border rounded-2xl p-6 ${
+                        last ? "clay-accent" : "mb-8 sm:mb-0"
+                      } ${!last ? "" : ""}`}
+                      style={{ borderColor: last ? ACCENT : BORDER }}
+                    >
+                      <span
+                        aria-hidden
+                        className="absolute -right-1 -bottom-5 text-8xl font-black leading-none select-none pointer-events-none"
+                        style={{ color: ACCENT, opacity: 0.06 }}
+                      >
+                        {s.n}
+                      </span>
+                      <div className="relative">
+                        <h3 className="font-semibold text-base mb-2">
+                          {s.title}
+                        </h3>
+                        <p
+                          className="text-sm leading-[1.7]"
+                          style={{ color: MUTE }}
+                        >
+                          {s.body}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </section>
 
@@ -1122,7 +1321,7 @@ export default function Home() {
        {/* ================= MOBILE APP ================= */}
 <section
   id="app"
-  className="max-w-6xl mx-auto px-6 border-t"
+  className="max-w-6xl mx-auto px-6 border-t mb-5"
   style={{ borderColor: BORDER }}
 >
   <Reveal>
@@ -1242,7 +1441,7 @@ export default function Home() {
             {PLANS.map((plan, i) => (
               <Reveal key={plan.name} delay={i * 0.05}>
                 <div
-                  className="relative p-8 rounded-2xl border h-full"
+                  className={`relative p-8 rounded-2xl border h-full ${plan.highlighted ? "clay-accent" : ""}`}
                   style={{ borderColor: plan.highlighted ? ACCENT : BORDER }}
                 >
                   {plan.badge && (
@@ -1361,7 +1560,7 @@ export default function Home() {
         >
           <Reveal>
             <div
-              className="rounded-2xl p-10 sm:p-14 text-center"
+              className="clay-dark rounded-2xl p-10 sm:p-14 text-center"
               style={{ backgroundColor: INK }}
             >
               <h2 className="text-2xl sm:text-3xl font-bold text-white leading-[1.3]">
@@ -1376,6 +1575,7 @@ export default function Home() {
                 </PrimaryButton>
                 <a href={DEMO_STORE_URL} target="_blank" rel="noreferrer">
                   <SecondaryButton
+                  className="clay-btn--ondark"
                     style={{ color: "#fff", borderColor: "#3A3A3A" }}
                   >
                     See demo store
@@ -1387,7 +1587,7 @@ export default function Home() {
         </section>
 
         {/* ================= CONTACT ================= */}
-        <section className="max-w-3xl mx-auto px-6 pb-24">
+        <section className="max-w-3xl mx-auto px-6 pb-24 py-7">
           <Reveal>
             <div
               className="rounded-2xl border p-8 flex flex-col sm:flex-row items-center justify-between gap-6"

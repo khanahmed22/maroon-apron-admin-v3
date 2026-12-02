@@ -117,12 +117,19 @@ const cldImage = (id: string, width: number = 800): string =>
   `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto,f_auto,w_${width}/${id}`;
 
 const NAV_LINKS: NavLink[] = [
+    { label: "The Problem", href: "#theproblem" },
+      { label: "The Solution", href: "#thesolution" },
+
+  
+  { label: "Order to Dispatch", href: "#product" },
+  { label: "Live in 3 Steps", href: "#why" },
   { label: "Features", href: "#features" },
-  { label: "Our Product", href: "#product" },
-  { label: "Why Maroon Apron?", href: "#why" },
+      { label: "Demo", href: "#demo" },
+
+    { label: "Get the App", href: "#app" },
+
   { label: "Pricing", href: "#pricing" },
  
-  { label: "Get the App", href: "#app" },
    { label: "FAQ", href: "#faq" },
 ];
 
@@ -701,6 +708,7 @@ export default function Home() {
         <section
           className="max-w-6xl mx-auto px-6 py-24 border-t"
           style={{ borderColor: BORDER }}
+          id='theproblem'
         >
           {/* Dark kitchen backdrop (full-bleed, behind content) */}
           <div
@@ -802,10 +810,11 @@ export default function Home() {
 <section
   className="max-w-6xl mx-auto px-6 py-24 border-t"
   style={{ borderColor: BORDER }}
+  id='thesolution'
 >
   <Reveal>
     <SectionHeading
-      eyebrow=" The difference"
+      eyebrow="The Solution"
       title="From scattered messages to one organized business"
       subtitle="Every order starts as a message. Maroon Apron turns it into a complete workflow."
     />
@@ -1047,7 +1056,7 @@ export default function Home() {
         >
           <Reveal>
             <SectionHeading
-              eyebrow=" Our product"
+              eyebrow=" FROM ORDER TO DISPATCH"
               title="Two systems, one platform"
               subtitle="Maroon Apron is built for Pakistan's home chef industry - a centralized system for running a food business, in place of fragmented chat-based ordering."
             />
@@ -1509,7 +1518,7 @@ export default function Home() {
         >
           <Reveal>
             <SectionHeading
-              eyebrow="❓ Questions"
+              eyebrow=" Questions"
               title="Frequently asked questions"
             />
           </Reveal>

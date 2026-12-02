@@ -556,6 +556,172 @@ export default function Home() {
   { tilt: "2deg", tiltM: "0.8deg", shift: "-0.75rem" },
 ];
 
+/* ---------- Spice jars (decorative illustration) ---------- */
+const SPICE_SHELF_Y = [90, 200];
+
+const SPICE_JARS = [
+  { name: "Salt", row: 0, x: 3, w: 58, h: 74, fill: "#E7E5E4" },
+  {
+    name: "Pepper",
+    row: 0,
+    x: 73,
+    w: 52,
+    h: 64,
+    fill: `color-mix(in oklab, ${INK} 85%, white)`,
+  },
+  {
+    name: "Turmeric",
+    row: 0,
+    x: 137,
+    w: 60,
+    h: 82,
+    fill: "color-mix(in oklab, #FFF1A8 50%, #C2600A)",
+  },
+  { name: "Paprika", row: 1, x: 38, w: 56, h: 72, fill: ACCENT },
+  {
+    name: "Cumin",
+    row: 1,
+    x: 106,
+    w: 56,
+    h: 66,
+    fill: `color-mix(in oklab, #C2600A 55%, ${INK})`,
+  },
+];
+
+function SpiceJars({ className = "" }: { className?: string }) {
+  const LID = 10;
+  return (
+    <svg
+      viewBox="0 0 200 214"
+      className={className}
+      aria-hidden="true"
+      role="presentation"
+    >
+      <defs>
+        <linearGradient id="spice-gloss" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.75" />
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.08" />
+        </linearGradient>
+      </defs>
+
+      {/* shelf planks */}
+      {SPICE_SHELF_Y.map((y) => (
+        <g key={y}>
+          <rect
+            x={0}
+            y={y}
+            width={200}
+            height={9}
+            rx={4.5}
+            fill={INK}
+            fillOpacity={0.13}
+          />
+          <rect
+            x={3}
+            y={y + 1}
+            width={194}
+            height={2}
+            rx={1}
+            fill="#fff"
+            fillOpacity={0.7}
+          />
+        </g>
+      ))}
+
+      {SPICE_JARS.map((j) => {
+        const base = SPICE_SHELF_Y[j.row];
+        const top = base - j.h;
+        const bodyY = top + LID;
+        const bodyH = j.h - LID;
+        const fillY = bodyY + bodyH * 0.3;
+        const labelY = bodyY + bodyH * 0.4;
+        return (
+          <g key={j.name}>
+            <ellipse
+              cx={j.x + j.w / 2}
+              cy={base + 1}
+              rx={j.w * 0.52}
+              ry={2.5}
+              fill={INK}
+              opacity={0.18}
+            />
+            {/* glass body */}
+            <rect
+              x={j.x}
+              y={bodyY}
+              width={j.w}
+              height={bodyH}
+              rx={10}
+              fill="#fff"
+              fillOpacity={0.75}
+              stroke={INK}
+              strokeOpacity={0.12}
+            />
+            {/* spice */}
+            <rect
+              x={j.x + 4}
+              y={fillY}
+              width={j.w - 8}
+              height={base - fillY - 4}
+              rx={7}
+              style={{ fill: j.fill }}
+            />
+            {/* label */}
+            <rect
+              x={j.x + 6}
+              y={labelY}
+              width={j.w - 12}
+              height={18}
+              rx={4}
+              fill="#fff"
+              fillOpacity={0.94}
+            />
+            <text
+              x={j.x + j.w / 2}
+              y={labelY + 12.2}
+              textAnchor="middle"
+              fontSize={8.5}
+              fontWeight={700}
+              letterSpacing={0.2}
+              style={{ fill: INK }}
+            >
+              {j.name}
+            </text>
+            {/* gloss */}
+            <rect
+              x={j.x}
+              y={bodyY}
+              width={j.w}
+              height={bodyH}
+              rx={10}
+              fill="url(#spice-gloss)"
+            />
+            {/* lid */}
+            <rect
+              x={j.x + 3}
+              y={top}
+              width={j.w - 6}
+              height={LID + 4}
+              rx={5}
+              style={{ fill: ACCENT }}
+            />
+            <rect
+              x={j.x + 7}
+              y={top + 2}
+              width={(j.w - 6) * 0.35}
+              height={2.5}
+              rx={1.25}
+              fill="#fff"
+              fillOpacity={0.45}
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
   return (
     <div
        className="clay-home w-full min-h-screen antialiased"
@@ -1327,19 +1493,49 @@ export default function Home() {
           </Reveal>
         </section>
 
-       {/* ================= MOBILE APP ================= */}
+      {/* ================= MOBILE APP ================= */}
 <section
   id="app"
-  className="max-w-6xl mx-auto px-6 border-t mb-5"
+  className="max-w-6xl mx-auto px-6 py-16 sm:py-20 border-t"
   style={{ borderColor: BORDER }}
 >
+  {/* Warm gradient backdrop (full-bleed, behind content) */}
+  <div
+    aria-hidden
+    className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 -z-10 overflow-hidden pointer-events-none"
+  >
+    <div
+      className="absolute inset-0"
+      style={{
+        background: `linear-gradient(135deg, color-mix(in oklab, ${ACCENT} 16%, white) 0%, #FFF3D6 48%, color-mix(in oklab, ${ACCENT} 28%, white) 100%)`,
+      }}
+    />
+    <div
+      className="absolute -top-24 -left-24 h-96 w-96 rounded-full blur-3xl"
+      style={{
+        backgroundColor: `color-mix(in oklab, ${ACCENT} 22%, transparent)`,
+      }}
+    />
+    <div
+      className="absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl opacity-60"
+      style={{ backgroundColor: "#FFFFFF" }}
+    />
+    <div
+      className="absolute inset-0"
+      style={{
+        boxShadow:
+          "inset 0 14px 18px -16px rgba(23,23,23,0.14), inset 0 -14px 18px -16px rgba(23,23,23,0.14)",
+      }}
+    />
+  </div>
+
   <Reveal>
     <div
-      className="rounded-2xl border overflow-hidden flex max-md:flex-col-reverse items-center gap-10 p-8 sm:p-12"
+      className="rounded-2xl border overflow-hidden flex max-lg:flex-col-reverse items-center gap-10 p-8 sm:p-12"
       style={{ borderColor: BORDER, backgroundColor: SOFT }}
     >
       {/* Text column */}
-      <div className="w-full md:flex-1">
+      <div className="w-full lg:flex-1">
         <Eyebrow>Now on Android</Eyebrow>
         <h2
           className="text-3xl max-md:text-xl font-bold leading-[1.2]"
@@ -1380,55 +1576,61 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Spice shelves (between text and image) */}
+      <div className="flex justify-center lg:shrink-0">
+        <SpiceJars className="w-48 sm:w-52 pointer-events-none" />
+      </div>
+
       {/* App screenshot on a sticky note */}
-<div className="flex justify-center md:justify-end md:shrink-0 py-4 px-2">
-  <motion.div
-    whileHover={{ rotate: 0, y: -4 }}
-    initial={{ rotate: 3 }}
-    transition={{ type: "spring", stiffness: 200, damping: 15 }}
-    className="relative w-64 p-3 pb-12"
-    style={{
-      backgroundColor: "#FFF1A8",
-      boxShadow: "0 12px 24px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.08)",
-    }}
-  >
-    {/* Tape */}
-    <div
-      aria-hidden
-      className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 -rotate-2"
-      style={{ backgroundColor: "rgba(214, 41, 63, 0.25)" }}
-    />
+      <div className="flex justify-center lg:justify-end lg:shrink-0 py-4 px-2">
+        <motion.div
+          whileHover={{ rotate: 0, y: -4 }}
+          initial={{ rotate: 3 }}
+          transition={{ type: "spring", stiffness: 200, damping: 15 }}
+          className="relative w-64 p-3 pb-12"
+          style={{
+            backgroundColor: "#FFF1A8",
+            boxShadow:
+              "0 12px 24px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.08)",
+          }}
+        >
+          {/* Tape */}
+          <div
+            aria-hidden
+            className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 -rotate-2"
+            style={{ backgroundColor: "rgba(214, 41, 63, 0.25)" }}
+          />
 
-    {/* Screenshot (9:16) */}
-    <div className="overflow-hidden rounded-md bg-white shadow-sm">
-      <img
-        src={cldImage("app_in_pocket_jeveun", 600)}
-        alt="Maroon Apron mobile app"
-        className="w-full h-auto object-cover"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
+          {/* Screenshot (9:16) */}
+          <div className="overflow-hidden rounded-md bg-white shadow-sm">
+            <img
+              src={cldImage("app_in_pocket_jeveun", 600)}
+              alt="Maroon Apron mobile app"
+              className="w-full h-auto object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
 
-    {/* Caption */}
-    <p
-      className="absolute bottom-3 left-4 text-sm font-semibold italic"
-      style={{ color: INK }}
-    >
-      Orders in your pocket
-    </p>
+          {/* Caption */}
+          <p
+            className="absolute bottom-3 left-4 text-sm font-semibold italic"
+            style={{ color: INK }}
+          >
+            Orders in your pocket
+          </p>
 
-    {/* Folded corner */}
-    <div
-      aria-hidden
-      className="absolute bottom-0 right-0 h-8 w-8"
-      style={{
-        background:
-          "linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.12) 50%)",
-      }}
-    />
-  </motion.div>
-</div>
+          {/* Folded corner */}
+          <div
+            aria-hidden
+            className="absolute bottom-0 right-0 h-8 w-8"
+            style={{
+              background:
+                "linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.12) 50%)",
+            }}
+          />
+        </motion.div>
+      </div>
     </div>
   </Reveal>
 </section>

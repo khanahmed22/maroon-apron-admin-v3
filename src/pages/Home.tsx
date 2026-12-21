@@ -30,6 +30,7 @@ import type { LucideIcon } from "lucide-react";
 import type { HTMLMotionProps } from "motion/react";
 import type { Variants } from "motion/react";
 import { useNavigate } from "react-router";
+import Chat from "../components/Chat";
 interface NavLink {
   label: string;
   href: string;
@@ -107,7 +108,7 @@ const MUTE = "#6B7280";
 const BORDER = "#E7E5E4";
 const SOFT = "#FBF7F6";
 
-const DEMO_STORE_URL = "https://pizzatown.crimsoncastle.shop";
+const DEMO_STORE_URL = "https://pizzatown.maroonapron.shop";
 
 const PLAY_STORE_URL ="https://play.google.com/store/apps/details?id=com.maroonapron.app";
 
@@ -1819,6 +1820,12 @@ function SpiceJars({ className = "" }: { className?: string }) {
           </Reveal>
         </section>
       </main>
+
+      <div className="flex justify-end">
+         <Chat cldImage={cldImage} />
+      </div>
+
+     
 
       {/* ================= FOOTER ================= */}
       <footer className="border-t" style={{ borderColor: BORDER }}>

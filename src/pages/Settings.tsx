@@ -62,7 +62,7 @@ import { Geolocation } from "@capacitor/geolocation";
 import { Capacitor } from "@capacitor/core";
 import type { DriveStep } from "driver.js";
 
-const CRIMSON_BASE_DOMAIN = "crimsoncastle.shop";
+const CRIMSON_BASE_DOMAIN = "maroonapron.shop";
 
 const ACCENT = "#D6293F";
 const INK = "#171717";

@@ -54,7 +54,7 @@ const knowledgeBaseItems: KnowledgeBaseItem[] = [
       "Add Store info (Phone, Email, Address, Pickup location)",
       "Attach Instagram and Facebook links",
 
-      "Use .crimsoncastle.shop domain or custom domain (Pro Plan)",
+      "Use .maroonapron.shop domain or custom domain (Pro Plan)",
       "Add Meta Title and Meta Description for SEO",
 
       "Enable or disable Pre orders",

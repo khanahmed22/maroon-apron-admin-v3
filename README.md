@@ -51,7 +51,7 @@ Every home chef gets their own professional online storefront where customers ca
 
 ![Online Store](https://res.cloudinary.com/dgmfm08s8/image/upload/v1795533165/Storefront_q6codo.png)
 
-Visit Demo store: https://pizzatown.crimsoncastle.shop/
+Visit Demo store: https://pizzatown.maroonapron.shop
 
 ---
 

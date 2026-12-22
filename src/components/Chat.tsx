@@ -1,16 +1,16 @@
 import { Send, X, MessageCircle, AlertCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 
-/* Brand tokens (same values the homepage uses) */
+
 const ACCENT = "#D6293F";
 const INK = "#171717";
 const MUTE = "#6B7280";
 const SOFT = "#FBF7F6";
 const BASE = "oklch(0.97 0.008 40)";
 
-/* Clay surfaces (self-contained so Chat works on any page) */
+
 const RAISED = `0 1px 2px rgba(23,23,23,0.07), 0 10px 18px -6px rgba(23,23,23,0.14), 0 28px 44px -22px rgba(23,23,23,0.16), inset 0 2px 2px rgba(255,255,255,0.95), inset 0 -6px 12px color-mix(in oklab, ${ACCENT} 6%, transparent)`;
 const RAISED_SM = `0 1px 2px rgba(23,23,23,0.07), 0 6px 12px -4px rgba(23,23,23,0.14), inset 0 1.5px 1.5px rgba(255,255,255,0.95), inset 0 -4px 8px color-mix(in oklab, ${ACCENT} 6%, transparent)`;
 const PRESSED = `inset 0 3px 7px rgba(23,23,23,0.14), inset 0 -2px 3px rgba(255,255,255,0.9)`;
@@ -21,7 +21,7 @@ const RED_BODY = {
   boxShadow: `0 1px 2px color-mix(in oklab, ${ACCENT} 50%, transparent), 0 10px 18px -6px color-mix(in oklab, ${ACCENT} 55%, transparent), inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(23,23,23,0.22)`,
 } as const;
 
-/* Give up waiting for the assistant after this long */
+
 const REPLY_TIMEOUT_MS = 45000;
 
 export default function Chat({
@@ -36,8 +36,10 @@ export default function Chat({
   const [chatOpen, setChatOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
+  // One session id for the whole conversation (created once, not on every render)
+  const [sessionId] = useState<string>(() => uuidv4());
+
   const listRef = useRef<HTMLDivElement>(null);
-  const sessionId = uuidv4()
 
   // Keep the newest message in view, like a messaging app
   useEffect(() => {
@@ -61,27 +63,39 @@ export default function Chat({
     const timer = setTimeout(() => controller.abort(), REPLY_TIMEOUT_MS);
 
     try {
-      const response = await fetch(
-        import.meta.env.VITE_N8N_WEBHOOK_URL!,
-        {
-          method: "POST",
-          body: JSON.stringify({ message: text,sessionId: sessionId }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-          signal: controller.signal,
-        }
-      );
+      const webhookUrl = import.meta.env.VITE_N8N_WEBHOOK_URL as
+        | string
+        | undefined;
+      if (!webhookUrl) {
+        throw new Error(
+          "VITE_N8N_WEBHOOK_URL is not set. Add it to your .env file and restart the dev server."
+        );
+      }
+
+      const response = await fetch(webhookUrl, {
+        method: "POST",
+        body: JSON.stringify({ message: text, sessionId }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        signal: controller.signal,
+      });
 
       if (!response.ok) throw new Error(`Request failed: ${response.status}`);
 
       const data = await response.json();
-      if (typeof data?.output !== "string" || !data.output.trim()) {
-        throw new Error("Empty reply");
+      const output: unknown = Array.isArray(data)
+        ? data[0]?.output
+        : data?.output;
+
+      if (typeof output !== "string" || !output.trim()) {
+        throw new Error("The assistant returned an empty reply.");
       }
 
-      setAiMessages((prev) => [...prev, data.output]);
+      // Success: show the reply, no error
+      setAiMessages((prev) => [...prev, output]);
     } catch (err) {
+      console.error("Chat request failed:", err);
       // Placeholder keeps user/AI messages paired; rendered as an error bubble
       setAiMessages((prev) => [...prev, ""]);
       setFailedReplies((prev) => [...prev, replyIndex]);
@@ -205,7 +219,7 @@ export default function Chat({
                   </div>
                 )}
 
-                {/* AI error bubble (no reply came back) */}
+                {/* AI error bubble (only when this reply actually failed) */}
                 {failedReplies.includes(index) && (
                   <div className="flex justify-start" role="alert">
                     <div
@@ -224,7 +238,7 @@ export default function Chat({
                       />
                       <span>
                         Sorry, I couldn&apos;t get a reply. Please try sending
-                        your message again.
+                        your message later.
                       </span>
                     </div>
                   </div>

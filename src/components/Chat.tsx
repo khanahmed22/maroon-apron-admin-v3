@@ -62,7 +62,7 @@ export default function Chat({
 
     try {
       const response = await fetch(
-        "https://khanahmed22.app.n8n.cloud/webhook/9596621d-a4d4-4416-86bb-fe4bf3239230",
+        import.meta.env.VITE_N8N_WEBHOOK_URL!,
         {
           method: "POST",
           body: JSON.stringify({ message: text,sessionId: sessionId }),

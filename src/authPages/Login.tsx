@@ -282,8 +282,8 @@ navigate("/dashboard", { replace: true });
         <button
           type="submit"
           disabled={loading}
-          className="text-white p-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity mt-1 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          style={{ backgroundColor: ACCENT }}
+           className="clay-btn clay-btn--primary inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white justify-center"
+  style={{ backgroundColor: ACCENT }}
         >
           {loading ? (
             <>

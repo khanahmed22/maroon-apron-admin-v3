@@ -362,17 +362,17 @@ export default function RegisterMerchant(){
 </label>
         </div>
         <button
-          disabled={!agree}
-          type="submit"
-          className={`p-3 rounded-xl font-semibold text-sm transition-all mt-1 ${
-            agree
-              ? "text-white hover:opacity-90 cursor-pointer"
-              : "text-gray-400 cursor-not-allowed"
-          }`}
-          style={{ backgroundColor: agree ? ACCENT : "#E5E5E5" }}
-        >
-          Sign Up
-        </button>
+  disabled={!agree}
+  type="submit"
+  className={`clay-btn clay-btn--primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white mt-1 ${
+    agree
+      ? "cursor-pointer"
+      : "text-gray-400 cursor-not-allowed"
+  }`}
+  style={{ backgroundColor: agree ? ACCENT : "#E5E5E5" }}
+>
+  Sign Up
+</button>
 
         <p className="text-sm text-center" style={{ color: MUTE }}>
           Already have an account?{" "}

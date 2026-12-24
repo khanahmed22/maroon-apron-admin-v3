@@ -77,6 +77,21 @@ const THEME_META: Record<ThemeName, { label: string; swatch: string }> = {
   purple: { label: "Purple", swatch: "oklch(0.637 0.237 300)" },
 };
 
+// Instagram profile links only: instagram.com/username (not /p/, /reel/, /explore/ etc.)
+const INSTAGRAM_REGEX =
+  /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(?!(?:p|reel|reels|tv|stories|explore|accounts|direct)(?:\/|\?|$))[A-Za-z0-9._]{1,30}\/?(?:[?#].*)?$/i;
+
+// Facebook page links: facebook.com/PageName, /pages/Name/123, /people/Name/123, /profile.php?id=123
+const FACEBOOK_REGEX =
+  /^(?:https?:\/\/)?(?:www\.|m\.|web\.)?(?:facebook|fb)\.com\/(?:(?:pages|people)\/[^\/?#\s]+\/\d+\/?|profile\.php\?id=\d+|(?!(?:groups|events|watch|marketplace|sharer|share|photo|photos|posts|reel|reels|stories|login|dialog|gaming|hashtag|policies|help|settings|friends|messages|pages|people)(?:\/|\?|$))[A-Za-z0-9.\-]{5,80}\/?)(?:[?&#].*)?$/i;
+
+// Saves "instagram.com/x" as "https://instagram.com/x" so storefront links always work
+const withProtocol = (url: string) => {
+  const v = url.trim();
+  if (!v) return "";
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+};
+
 interface UploadResponse {
   imageUrl: string;
   publicId: string;
@@ -371,6 +386,17 @@ export default function Settings({ restId }: { restId: string | null }) {
     updateRest.customDomain &&
     !isValidCustomDomain(updateRest.customDomain, lockedSubdomain)
       ? `Must be your subdomain (${lockedSubdomain}) followed by a domain ending, e.g. ${lockedSubdomain}.com`
+      : null;
+
+  const instagramError =
+    updateRest.restInstagram.trim() &&
+    !INSTAGRAM_REGEX.test(updateRest.restInstagram.trim())
+      ? "Enter your Instagram profile link, e.g. https://instagram.com/yourstore"
+      : null;
+
+  const facebookError =
+    updateRest.restFB.trim() && !FACEBOOK_REGEX.test(updateRest.restFB.trim())
+      ? "Enter your Facebook page link, e.g. https://facebook.com/yourpage"
       : null;
 
   useEffect(() => {
@@ -765,8 +791,15 @@ useEffect(() => {
   };
 
   const saveSocialsSettings = () => {
+     if (instagramError || facebookError) {
+      toast.error((instagramError ?? facebookError) as string);
+      return;
+    }
     savePartialSettingsM(
-      { restInstagram: updateRest.restInstagram, restFB: updateRest.restFB },
+       {
+        restInstagram: withProtocol(updateRest.restInstagram),
+        restFB: withProtocol(updateRest.restFB),
+      },
       { onSuccess: () => setSocialsEditMode(false) },
     );
   };
@@ -1718,10 +1751,11 @@ useEffect(() => {
                   <div className="flex flex-col gap-y-1.5">
                     <FieldLabel icon="/instagram.svg">Instagram</FieldLabel>
                     <Input
-                      placeholder="Instagram"
+                      placeholder="https://instagram.com/yourstore"
                       value={updateRest.restInstagram}
                       className="h-11 rounded-xl text-base"
-                      style={{ borderColor: BORDER }}
+                      style={{ borderColor: instagramError ? "#DC2626" : BORDER }}
+                     aria-invalid={!!instagramError}
                       onChange={(e) =>
                         setUpdateRest({
                           ...updateRest,
@@ -1729,18 +1763,31 @@ useEffect(() => {
                         })
                       }
                     />
+                    {instagramError && (
+                     <p className="text-xs" style={{ color: "#DC2626" }}>
+                        {instagramError}
+                     </p>
+                   )}
                   </div>
+                  
                   <div className="flex flex-col gap-y-1.5">
                     <FieldLabel icon="/facebook.svg">Facebook</FieldLabel>
                     <Input
-                      placeholder="Facebook"
+                     placeholder="https://facebook.com/yourpage"
+
                       value={updateRest.restFB}
                       className="h-11 rounded-xl text-base"
-                      style={{ borderColor: BORDER }}
+                      style={{ borderColor: facebookError ? "#DC2626" : BORDER }}
+                     aria-invalid={!!facebookError}
                       onChange={(e) =>
                         setUpdateRest({ ...updateRest, restFB: e.target.value })
                       }
                     />
+                    {facebookError && (
+                    <p className="text-xs" style={{ color: "#DC2626" }}>
+                       {facebookError}
+                     </p>
+                  )}
                   </div>
                 </div>
                 <SectionSaveRow

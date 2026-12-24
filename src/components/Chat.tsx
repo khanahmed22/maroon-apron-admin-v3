@@ -3,13 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { v4 as uuidv4 } from "uuid";
 
-
 const ACCENT = "#D6293F";
 const INK = "#171717";
 const MUTE = "#6B7280";
 const SOFT = "#FBF7F6";
 const BASE = "oklch(0.97 0.008 40)";
-
 
 const RAISED = `0 1px 2px rgba(23,23,23,0.07), 0 10px 18px -6px rgba(23,23,23,0.14), 0 28px 44px -22px rgba(23,23,23,0.16), inset 0 2px 2px rgba(255,255,255,0.95), inset 0 -6px 12px color-mix(in oklab, ${ACCENT} 6%, transparent)`;
 const RAISED_SM = `0 1px 2px rgba(23,23,23,0.07), 0 6px 12px -4px rgba(23,23,23,0.14), inset 0 1.5px 1.5px rgba(255,255,255,0.95), inset 0 -4px 8px color-mix(in oklab, ${ACCENT} 6%, transparent)`;
@@ -21,8 +19,14 @@ const RED_BODY = {
   boxShadow: `0 1px 2px color-mix(in oklab, ${ACCENT} 50%, transparent), 0 10px 18px -6px color-mix(in oklab, ${ACCENT} 55%, transparent), inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(23,23,23,0.22)`,
 } as const;
 
-
 const REPLY_TIMEOUT_MS = 45000;
+
+/* Starter questions shown before the conversation begins */
+const SUGGESTIONS = [
+  "What is Maroon Apron?",
+  "How much does it cost?",
+  "How long does setup take?",
+];
 
 export default function Chat({
   cldImage,
@@ -47,8 +51,9 @@ export default function Chat({
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [usermessages, aimessages, loading, chatOpen]);
 
-  const handleMessage = async () => {
-    const text = newinputValue.trim();
+  // Sends any text (typed message or a tapped suggestion)
+  const sendMessage = async (raw: string) => {
+    const text = raw.trim();
     if (!text || loading) return;
 
     // Index this reply will occupy (messages are paired by index)
@@ -104,6 +109,8 @@ export default function Chat({
       setLoading(false);
     }
   };
+
+  const handleMessage = () => sendMessage(newinputValue);
 
   return (
     <>
@@ -161,6 +168,22 @@ export default function Chat({
             <div className="text-center text-xs" style={{ color: MUTE }}>
               Have a question about Maroon Apron? Ask away!
             </div>
+
+            {/* Conversation starters (disappear once the chat begins) */}
+            {usermessages.length === 0 && !loading && (
+              <div className="flex flex-col items-center gap-2.5 pt-1">
+                {SUGGESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => sendMessage(q)}
+                    className="bg-white text-sm font-medium px-4 py-2.5 rounded-full transition hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6293F]/40"
+                    style={{ color: INK, boxShadow: RAISED_SM }}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {Array.from({
               length: Math.max(usermessages.length, aimessages.length),
@@ -303,12 +326,12 @@ export default function Chat({
         </div>
       ) : (
         <button
-          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 text-white px-5 py-4 rounded-full flex items-center gap-3 transition hover:scale-105"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 text-white h-14 w-14 rounded-full flex items-center justify-center transition hover:scale-105"
           style={RED_BODY}
           onClick={() => setChatOpen(!chatOpen)}
+          aria-label="Open chat"
         >
-          <MessageCircle size={22} />
-          <span className="font-medium text-sm">Chat with us</span>
+          <MessageCircle size={24} />
         </button>
       )}
     </>

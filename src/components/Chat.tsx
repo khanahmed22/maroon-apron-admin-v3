@@ -44,12 +44,22 @@ export default function Chat({
   const [sessionId] = useState<string>(() => uuidv4());
 
   const listRef = useRef<HTMLDivElement>(null);
+  const lastReplyRef = useRef<HTMLDivElement>(null);
 
-  // Keep the newest message in view, like a messaging app
+  // When the user sends a message (or the chat opens), go to the bottom
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [usermessages, aimessages, loading, chatOpen]);
+  }, [usermessages.length, chatOpen]);
+
+  // When a reply arrives, show it from its first line
+  useEffect(() => {
+    if (aimessages.length === 0) return;
+    lastReplyRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [aimessages.length]);
 
   // Sends any text (typed message or a tapped suggestion)
   const sendMessage = async (raw: string) => {
@@ -206,7 +216,10 @@ export default function Chat({
 
                 {/* AI response */}
                 {aimessages[index] && (
-                  <div className="flex justify-start">
+                   <div
+                    ref={index === aimessages.length - 1 ? lastReplyRef : undefined}
+                  className="flex justify-start scroll-mt-3"
+                 >
                     <div
                       className="bg-white text-sm leading-relaxed px-4 py-3 rounded-2xl max-w-[80%]"
                       style={{
@@ -244,7 +257,11 @@ export default function Chat({
 
                 {/* AI error bubble (only when this reply actually failed) */}
                 {failedReplies.includes(index) && (
-                  <div className="flex justify-start" role="alert">
+                 <div
+                    ref={index === aimessages.length - 1 ? lastReplyRef : undefined}
+                  className="flex justify-start scroll-mt-3"
+                   role="alert"
+                 >
                     <div
                       className="flex items-start gap-2.5 text-sm leading-relaxed px-4 py-3 rounded-2xl max-w-[80%]"
                       style={{
